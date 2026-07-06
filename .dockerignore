@@ -1,0 +1,23 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.git/
+.github/
+
+# Data & experiment artifacts — downloaded/generated at runtime, not baked into the image
+data/raw/*
+data/processed/*
+mlruns/
+mlflow.db
+outputs/*
+
+notebooks/
+.ipynb_checkpoints/
+
+.env
+.vscode/
+.idea/

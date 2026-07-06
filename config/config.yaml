@@ -1,0 +1,128 @@
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  kaggle_competition: store-sales-time-series-forecasting
+
+  files:
+    train: train.csv
+    test: test.csv
+    stores: stores.csv
+    items: items.csv
+    transactions: transactions.csv
+    oil: oil.csv
+    holidays: holidays_events.csv
+
+  dtypes:
+    store_nbr: int8
+    item_nbr: int16
+    onpromotion: float32
+    unit_sales: float32
+    transactions: int32
+    dcoilwtico: float32
+    cluster: int8
+    family: category
+
+features:
+  lags:
+    short: [1, 2, 3, 7, 14]
+    medium: [21, 28, 35, 42, 49, 56, 63]
+    annual: [364, 371, 728]
+
+  rolling_windows: [7, 14, 28, 60]
+  rolling_aggs: [mean, std, min, max]
+
+  date_features:
+    - dayofweek
+    - month
+    - weekofyear
+    - day
+    - is_weekend
+    - is_month_start
+    - is_month_end
+    - quarter
+
+  cyclical_encoding: [dayofweek, month, weekofyear, day]
+
+  exogenous:
+    oil_rolling_windows: [7, 28]
+    include_holidays: true
+    include_paydays: true
+    include_earthquake: true
+
+prophet:
+  seasonality_mode: multiplicative
+  yearly_seasonality: true
+  weekly_seasonality: true
+  daily_seasonality: false
+  include_holidays: true
+  confidence_interval: 0.95
+
+model:
+  global:
+    enabled: true
+    type: lightgbm
+    params:
+      n_estimators: 1000
+      learning_rate: 0.05
+      max_depth: 8
+      num_leaves: 64
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.1
+      reg_lambda: 0.1
+      min_child_weight: 5
+      random_state: 42
+      n_jobs: -1
+
+  per_family:
+    enabled: true
+    type: lightgbm
+    params:
+      n_estimators: 800
+      learning_rate: 0.1
+      max_depth: 7
+      num_leaves: 32
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.01
+      reg_lambda: 0.01
+      min_child_weight: 3
+      random_state: 42
+      n_jobs: -1
+
+  xgboost:
+    enabled: true
+    params:
+      n_estimators: 1000
+      learning_rate: 0.05
+      max_depth: 8
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.1
+      reg_lambda: 0.1
+      min_child_weight: 5
+      random_state: 42
+      n_jobs: -1
+
+forecast:
+  horizon: 16
+  strategy: recursive
+  min_lag_for_direct: 16
+
+evaluation:
+  metric: rmsle
+  holdout_days: 30 # final, untouched test window
+  early_stopping_days: 15 # separate, smaller window used only for in-training early stopping
+  perishable_weight: 1.25
+  cv_folds: 5
+
+optuna:
+  n_trials: 50
+  timeout: 3600
+  direction: minimize
+  sampler: tpe
+
+mlflow:
+  experiment_name: favorita_forecasting
+  tracking_uri: sqlite:///mlflow.db
+  nested_runs: true
