@@ -49,7 +49,7 @@ def insert_zero_sales_rows(df: pd.DataFrame) -> pd.DataFrame:
     # Forward fill static features if they exist (like family, cluster, etc)
     static_cols = df_indexed.columns.difference(["unit_sales", "onpromotion"])
     for col in static_cols:
-        # We can group by store and item to ffill/bfill static columns that shouldn't be NaN
+        # Group by store/item to ffill/bfill static columns that shouldn't be NaN
         df_reindexed[col] = (
             df_reindexed.groupby(["store_nbr", "item_nbr"])[col].ffill().bfill()
         )

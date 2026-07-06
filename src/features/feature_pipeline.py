@@ -82,8 +82,8 @@ def build_feature_pipeline(
             df = truncate_early_dates(df, min_lag=max_lag)
         else:
             logger.warning(
-                "Skipping truncate_early_dates: data spans only %d days, "
-                "not longer than the largest lag (%d) — trimming would drop everything.",
+                "Skipping truncate_early_dates: data spans only %d days, shorter "
+                "than the largest lag (%d) — trimming would drop everything",
                 span_days,
                 max_lag,
             )
