@@ -1,4 +1,6 @@
-FROM python:3.12-slim
+# Pinned by digest (python:3.12-slim, multi-arch manifest list) so a
+# rebuild can't silently pick up an upstream image change.
+FROM python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
